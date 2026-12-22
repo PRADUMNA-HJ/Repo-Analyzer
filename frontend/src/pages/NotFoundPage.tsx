@@ -16,10 +16,10 @@ export const NotFoundPage: React.FC = () => {
         <div className="text-8xl font-black font-mono text-transparent bg-clip-text bg-gradient-to-r from-[#8B5CF6] via-[#3B82F6] to-[#22D3EE]">
           404
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-black text-[#1E1338] tracking-tight">
           Page Not Found
         </h1>
-        <p className="text-sm text-slate-400 leading-relaxed max-w-md mx-auto">
+        <p className="text-sm text-[#3D2E5E] font-medium leading-relaxed max-w-md mx-auto">
           The requested path does not exist on RepoScope. Return home to inspect projects or evaluate repositories.
         </p>
         <div className="pt-4">

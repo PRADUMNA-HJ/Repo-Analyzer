@@ -48,6 +48,24 @@ In collegiate Computer Science programs and technical assessments, evaluators fr
 - **Faculty Authentication & Role-Based Access Control (RBAC):**
   - Secure bcrypt password hashing and signed JWT bearer tokens (`PyJWT`).
   - Strict role enforcement (`FACULTY`, `ADMIN`, `REVIEWER`, `STUDENT`).
+
+### Part 1 Upgrade — Advanced Repository Intelligence Engine
+- **Evidence-Backed Findings Engine:** 27 modular deterministic rules (`SEC`, `MAINT`, `TEST`, `DOC`, `ARCH`, `REL`, `PERF`) with line-level evidence, secret redaction, separate severity/confidence ratings, stable SHA-256 fingerprints, and bounded non-double-counting pillar deduction scoring.
+- **Interactive Software Architecture Visualizer:** Multi-language extraction (`Python AST`, `JS/TS`, `Java/Spring`, `Go`, `Rust`, `C/C++`) rendered interactively with `@xyflow/react`, layer filtering, search, node inspection, inferred-edge markers, and safe GitHub source links.
+- **Analysis Snapshots & Version-Aware Comparison:** Tracks `commit_sha`, `branch`, `analyzer_version`, `rubric_version`, and `ruleset_version` per run; compares any two snapshots across scores, findings (`new`/`resolved`/`persistent`/`severity_changed`/`unverifiable`), and architecture diffs at `/compare`.
+- **Technical Docs:** See [FINDINGS_ENGINE.md](docs/FINDINGS_ENGINE.md), [ARCHITECTURE_VISUALIZER.md](docs/ARCHITECTURE_VISUALIZER.md), and [ANALYSIS_COMPARISON.md](docs/ANALYSIS_COMPARISON.md).
+
+### Part 2 Upgrade — Developer Intelligence & AI Engineering Assistant
+- **Intelligent Improvement Planner:** Deterministic finding-to-task grouping, transparent prioritization formula, Kanban board (drag-and-drop + accessible status dropdown), personal notes, audit history, and snapshot fingerprint verification (`VERIFIED` / `STILL_OPEN` / `MANUAL_REVIEW_REQUIRED`).
+- **AI-Powered Repository Mentor:** Provider-independent LLM layer (`Gemini` + optional `OpenAI`), SSE streaming, repository-scoped retrieval, clickable citations, strict prompt-injection delimiters, secret redaction, owner isolation, and honest unconfigured fallback.
+- **Dependency & Security Intelligence (SCA):** Multi-ecosystem manifest/lockfile parsers (`npm`, `PyPI`, `Maven/Gradle`, `Go`, `crates.io`, `Conan/vcpkg`), real official **OSV.dev** batch API with persistent advisory cache, honest scan failure states, and license risk classification.
+- **Part 2 Docs:** See [IMPROVEMENT_PLANNER.md](docs/IMPROVEMENT_PLANNER.md), [AI_REPOSITORY_MENTOR.md](docs/AI_REPOSITORY_MENTOR.md), [DEPENDENCY_INTELLIGENCE.md](docs/DEPENDENCY_INTELLIGENCE.md), and [AI_SECURITY_AND_PRIVACY.md](docs/AI_SECURITY_AND_PRIVACY.md).
+
+### Part 3 Upgrade — Hackathon Evaluation Platform, GitHub PR Quality Gate & Shareable Reports
+- **Hackathon Evaluation Workspace (`/hackathons`):** Organizer dashboard, lifecycle statuses, team registration rules, immutable versioned submissions tied to commit SHA + RepoScope analysis, customizable versioned judging rubrics, blind judging mode, self-review prevention, separate machine vs. human scoring, published leaderboards, audit logs, and ReportLab hackathon PDF dossier export.
+- **GitHub Pull Request Quality Gate (`/pull-requests`):** Raw-body `X-Hub-Signature-256` webhook verification, `X-GitHub-Delivery` deduplication, stale-run protection, configurable `PASS`/`WARNING`/`BLOCKING` policies, GitHub Checks API publisher (gracefully skips when unconfigured), and fork-safe `.github/workflows/reposcope-quality.yml`.
+- **Shareable Public Reports (`/shared/:token`):** Read-only tokenized showcase links storing only SHA-256 token hashes in DB, expiry/revocation/regeneration, rate limiting, per-section visibility toggles with secret redaction, confidential reviewer comment gating, and local client-side QR codes (`qrcode.react`).
+- **Part 3 Docs:** See [HACKATHON_WORKSPACE.md](docs/HACKATHON_WORKSPACE.md), [GITHUB_PR_QUALITY_GATE.md](docs/GITHUB_PR_QUALITY_GATE.md), [PUBLIC_REPORT_SHARING.md](docs/PUBLIC_REPORT_SHARING.md), and [SECURITY_AND_PERMISSIONS.md](docs/SECURITY_AND_PERMISSIONS.md).
   - Pre-seeded default faculty demo account: `faculty@university.edu` / `faculty123`.
 - **Faculty History Dashboard & Search Archive:**
   - Dedicated `/history` route with real-time search (by candidate or project name), target type filters, and pagination.

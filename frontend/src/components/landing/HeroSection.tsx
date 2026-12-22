@@ -29,11 +29,9 @@ export const HeroSection: React.FC = () => {
   };
 
   return (
-    <section className="relative pt-8 pb-20 md:pt-16 md:pb-28 overflow-hidden bg-[#080B16]">
-      {/* Dynamic ambient background glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[550px] bg-gradient-to-tr from-[#8B5CF6]/20 via-[#3B82F6]/15 to-[#22D3EE]/20 blur-[140px] pointer-events-none -z-10" />
-      <div className="absolute -top-24 right-5 w-96 h-96 bg-[#EC4899]/15 blur-[120px] pointer-events-none -z-10" />
-      <div className="absolute top-1/2 left-0 w-80 h-80 bg-[#3B82F6]/15 blur-[120px] pointer-events-none -z-10" />
+    <section className="relative pt-8 pb-20 md:pt-16 md:pb-28 overflow-hidden bg-transparent">
+      {/* Subtle cyan-teal atmospheric glow blending with the topographic data-spike horizon */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[820px] h-[520px] bg-gradient-to-tr from-[#06B6D4]/12 via-[#0284C7]/10 to-[#22D3EE]/12 blur-[140px] pointer-events-none -z-10" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">

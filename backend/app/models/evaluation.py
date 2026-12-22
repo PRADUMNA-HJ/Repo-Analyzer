@@ -22,6 +22,21 @@ class Evaluation(Base):
     user_profile: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
     excluded_repositories: Mapped[Optional[List[Dict[str, Any]]]] = mapped_column(JSON, nullable=True)
 
+    # Snapshot & Versioning Metadata (Part 1 Intelligence Engine)
+    branch: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    commit_sha: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
+    analyzer_version: Mapped[str] = mapped_column(String(50), default="3.1.0")
+    rubric_version: Mapped[str] = mapped_column(String(50), default="2.1.0")
+    ruleset_version: Mapped[str] = mapped_column(String(50), default="1.0.0")
+    architecture_summary: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
+
+    # Durable Job State
+    job_status: Mapped[str] = mapped_column(String(32), default="COMPLETED", index=True)
+    job_stage: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    job_progress: Mapped[int] = mapped_column(Integer, default=100)
+    job_error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    claimed_by: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+
     # Optional faculty author link
     created_by_user_id: Mapped[Optional[str]] = mapped_column(String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
@@ -38,4 +53,6 @@ class Evaluation(Base):
     projects: Mapped[List["EvaluatedProject"]] = relationship("EvaluatedProject", back_populates="evaluation", cascade="all, delete-orphan", order_by="EvaluatedProject.rank")
     review_notes: Mapped[List["ReviewNote"]] = relationship("ReviewNote", back_populates="evaluation", cascade="all, delete-orphan", order_by="ReviewNote.created_at.desc()")
     audit_records: Mapped[List["AuditRecord"]] = relationship("AuditRecord", back_populates="evaluation", cascade="all, delete-orphan")
+    findings: Mapped[List["AnalysisFinding"]] = relationship("AnalysisFinding", back_populates="evaluation", cascade="all, delete-orphan")
+    architecture_snapshots: Mapped[List["ArchitectureSnapshot"]] = relationship("ArchitectureSnapshot", back_populates="evaluation", cascade="all, delete-orphan")
 

@@ -27,10 +27,17 @@ class Settings(BaseSettings):
     ADMIN_BOOTSTRAP_EMAIL: str = "faculty@university.edu"
     ADMIN_BOOTSTRAP_PASSWORD: Optional[str] = None
 
-    # Academic Evaluation Methodology
+    # Academic Evaluation Methodology & Versioning
     METHODOLOGY_VERSION: str = "2.1.0"
+    ANALYZER_VERSION: str = "3.1.0"
+    RUBRIC_VERSION: str = "2.1.0"
+    RULESET_VERSION: str = "1.0.0"
     UNIVERSITY_NAME: str = "RepoScope Academic Engineering Board"
     DEPARTMENT_NAME: str = "Department of Computer Science & Engineering"
+
+    # Architecture Graph Limits
+    MAX_GRAPH_NODES: int = 250
+    MAX_GRAPH_EDGES: int = 600
 
     # GitHub API Configuration
     GITHUB_TOKEN: Optional[str] = None
@@ -43,8 +50,31 @@ class Settings(BaseSettings):
     MAX_CONCURRENT_REPOSITORIES: int = 3
     ANALYSIS_JOB_TTL_SECONDS: int = 3600  # 1 hour in-memory cache
 
-    # Optional AI-Assisted Explanation Layer
+    # Optional AI-Assisted Explanation Layer & Repository Mentor (Backend-only secrets)
+    AI_PROVIDER: str = "gemini"  # gemini | openai
+    AI_MODEL: str = ""  # Optional explicit model override
     GEMINI_API_KEY: Optional[str] = None
+    OPENAI_API_KEY: Optional[str] = None
+    AI_REQUEST_TIMEOUT: float = 30.0
+    AI_MAX_CONTEXT_TOKENS: int = 6000
+    AI_ENABLE_CACHING: bool = True
+    AI_RATE_LIMIT_PER_MINUTE: int = 20
+
+    # Dependency & Vulnerability Intelligence (OSV.dev)
+    OSV_API_BASE_URL: str = "https://api.osv.dev/v1"
+    OSV_REQUEST_TIMEOUT: float = 15.0
+    ADVISORY_CACHE_TTL_HOURS: int = 24
+    SCAN_RATE_LIMIT_PER_MINUTE: int = 10
+
+    # Part 3: GitHub App / PR Quality Gate & Public Report Sharing
+    GITHUB_APP_ID: Optional[str] = None
+    GITHUB_APP_PRIVATE_KEY: Optional[str] = None
+    GITHUB_WEBHOOK_SECRET: Optional[str] = None
+    GITHUB_ACTIONS_ENABLED: bool = True
+    PR_QUALITY_GATE_DEFAULT_MODE: str = "WARNING"  # PASS | WARNING | BLOCKING
+    PUBLIC_REPORT_BASE_URL: str = "http://localhost:5173"
+    PUBLIC_REPORT_DEFAULT_EXPIRY_DAYS: int = 30
+    PUBLIC_REPORT_RATE_LIMIT_PER_MINUTE: int = 60
 
     @field_validator("ALLOWED_ORIGINS", mode="before")
     @classmethod

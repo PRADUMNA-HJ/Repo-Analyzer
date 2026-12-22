@@ -1,0 +1,71 @@
+name: RepoScope PR Quality Gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: write
+
+jobs:
+  reposcope-quality-gate:
+    name: RepoScope Static Quality Evaluation
+    runs-on: ubuntu-latest
+    # Safe handling for forked pull requests: never expose write secrets to untrusted forks.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      - name: Checkout PR head commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run RepoScope static safety check & report metadata
+        env:
+          REPOSCOPE_API_URL: ${{ vars.REPOSCOPE_API_URL }}
+          REPOSCOPE_WEBHOOK_SECRET: ${{ secrets.REPOSCOPE_WEBHOOK_SECRET }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python - <<'PY'
+          import hashlib, hmac, json, os, urllib.request
+
+          api_url = os.environ.get("REPOSCOPE_API_URL", "").rstrip("/")
+          secret = os.environ.get("REPOSCOPE_WEBHOOK_SECRET", "")
+          if not api_url or not secret:
+              print("RepoScope integration secrets/vars not configured; skipping remote gate report.")
+              raise SystemExit(0)
+
+          payload = {
+              "repository_full_name": "${{ github.repository }}",
+              "pr_number": int("${{ github.event.pull_request.number }}"),
+              "title": os.environ.get("PR_TITLE", ""),
+              "author_login": "${{ github.event.pull_request.user.login }}",
+              "base_branch": "${{ github.event.pull_request.base.ref }}",
+              "base_sha": "${{ github.event.pull_request.base.sha }}",
+              "head_branch": "${{ github.event.pull_request.head.ref }}",
+              "head_sha": "${{ github.event.pull_request.head.sha }}",
+              "is_fork": False,
+          }
+          body = json.dumps(payload).encode("utf-8")
+          sig = "sha256=" + hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
+
+          req = urllib.request.Request(
+              f"{api_url}/api/v1/integrations/github/actions-report",
+              data=body,
+              headers={
+                  "Content-Type": "application/json",
+                  "X-Hub-Signature-256": sig,
+              },
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=20) as resp:
+              print("RepoScope response:", resp.status, resp.read().decode("utf-8"))
+          PY

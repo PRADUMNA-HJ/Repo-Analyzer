@@ -8,10 +8,16 @@ from app.analysis.analyzers.base import AnalyzerResult
 from app.analysis.analyzers.generic_analyzer import GenericSourceAnalyzer
 from app.analysis.analyzers.javascript_analyzer import JavaScriptSourceAnalyzer
 from app.analysis.analyzers.python_analyzer import PythonSourceAnalyzer
+from app.analysis.findings import (
+    RuleContext,
+    default_registry,
+    summarize_findings,
+)
 from app.analysis.scoring.ranking_service import ProjectRankingService
 from app.analysis.scoring.scoring_engine import ScoringEngine
 from app.analysis.services.architecture_scanner import ArchitectureScanner
 from app.analysis.services.documentation_scanner import DocumentationScanner
+from app.architecture import ArchitectureExtractor
 from app.core.config import settings
 from app.schemas.analysis import (
     AnalysisRequest,
@@ -50,6 +56,7 @@ class AnalysisService:
         self.discovery_service = RepositoryDiscoveryService()
         self.source_inspector = SourceInspectionService()
         self.architecture_scanner = ArchitectureScanner()
+        self.architecture_extractor = ArchitectureExtractor()
         self.doc_scanner = DocumentationScanner()
         self.scoring_engine = ScoringEngine()
         self.ranking_service = ProjectRankingService()
@@ -177,18 +184,23 @@ class AnalysisService:
             # 3. Fetch README & commit history
             readme_content = await self.github_client.get_repo_readme(r_owner, r_name)
             commits_data = await self.github_client.get_repo_commits(r_owner, r_name)
+            commit_sha = None
+            if commits_data and isinstance(commits_data[0], dict):
+                commit_sha = commits_data[0].get("sha")
 
             # 4. Fetch content for selected manifests and sample source files
             manifest_contents: Dict[str, str] = {}
+            file_contents: Dict[str, str] = {}
             source_analyzer_results: List[AnalyzerResult] = []
             evidence_files: List[EvidenceFileRef] = []
 
-            for item in selected_items[:20]:
+            for item in selected_items[:30]:
                 f_path = item.get("path", "")
                 f_cat = item.get("category", "source")
                 content = await self.github_client.get_raw_file_content(r_owner, r_name, f_path, r_branch)
 
                 if content:
+                    file_contents[f_path] = content
                     if f_cat == "manifest":
                         manifest_contents[f_path] = content
 
@@ -208,18 +220,59 @@ class AnalysisService:
             # 5. Technology detection
             tech_cats, _ = detector.detect_technologies_from_manifests(manifest_contents, tree_paths)
 
-            # 6. Architecture & documentation scanning
+            # 6. Architecture graph extraction & documentation scanning
             arch_notes, arch_findings = self.architecture_scanner.analyze_architecture(tree_paths)
+            arch_graph = self.architecture_extractor.extract_graph(r_name, tree_paths, file_contents)
             doc_data, doc_findings = self.doc_scanner.analyze_documentation(readme_content)
 
-            # Collect security findings
+            # 6b. Rule-based Evidence-Backed Findings Engine
+            rule_ctx = RuleContext(
+                repository_name=r_name,
+                tree_paths=tree_paths,
+                file_contents=file_contents,
+                manifest_contents=manifest_contents,
+                readme_content=readme_content,
+                analyzer_results=source_analyzer_results,
+                tech_categories=tech_cats,
+                commits_data=commits_data,
+                repo_data=repo,
+                doc_data=doc_data,
+                architecture_graph=arch_graph,
+            )
+            structured_findings = default_registry.run_all(rule_ctx)
+            serialized_findings = [
+                {
+                    "rule_id": f.rule_id,
+                    "title": f.title,
+                    "description": f.description,
+                    "category": f.category,
+                    "pillar": f.pillar,
+                    "severity": f.severity.value,
+                    "confidence": f.confidence.value,
+                    "file_path": f.file_path,
+                    "start_line": f.start_line,
+                    "end_line": f.end_line,
+                    "symbol_name": f.symbol_name,
+                    "evidence_summary": f.evidence_summary,
+                    "redacted_excerpt": f.redacted_excerpt,
+                    "recommendation": f.recommendation,
+                    "remediation_guidance": f.remediation_guidance,
+                    "status": "OPEN",
+                    "fingerprint": f.fingerprint,
+                    "repository_name": f.repository_name or r_name,
+                    "metadata": f.metadata,
+                }
+                for f in structured_findings
+            ]
+
+            # Collect legacy security findings list for backward compatibility
             all_sec_findings = []
             for r in source_analyzer_results:
                 all_sec_findings.extend(r.security_findings)
 
             await update_stage(AnalysisStage.EVALUATING_PROJECTS, 65 + (repo_idx * 10), f"Evaluating engineering quality for {r_name}...")
 
-            # 7. Scoring Engine
+            # 7. Scoring Engine (with bounded, deduplicated finding deductions)
             (
                 overall_score,
                 criteria,
@@ -237,7 +290,8 @@ class AnalysisService:
                 doc_findings=doc_findings,
                 security_findings=all_sec_findings,
                 commits_data=commits_data,
-                tree_paths=tree_paths
+                tree_paths=tree_paths,
+                structured_findings=structured_findings,
             )
 
             primary_lang = repo.get("language") or (lang_breakdown[0].name if lang_breakdown else "Unknown")
@@ -282,7 +336,10 @@ class AnalysisService:
                 security_findings=all_sec_findings,
                 evidence_files=evidence_files,
                 is_fork=repo.get("fork", False),
-                default_branch=r_branch
+                default_branch=r_branch,
+                commit_sha=commit_sha,
+                structured_findings=serialized_findings,
+                architecture_graph=arch_graph,
             )
             analyzed_projects.append(project_model)
 
@@ -298,6 +355,19 @@ class AnalysisService:
             f"Top project '{ranked_projects[0].display_name}' achieved a score of {ranked_projects[0].overall_score}/10.0."
         ) if ranked_projects else None
 
+        # Aggregate findings & architecture summary across analyzed projects
+        all_structured = [sf for p in ranked_projects for sf in (p.structured_findings or [])]
+        by_sev: Dict[str, int] = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "INFO": 0}
+        by_pillar: Dict[str, int] = {}
+        for sf in all_structured:
+            sv = str(sf.get("severity", "INFO")).upper()
+            by_sev[sv] = by_sev.get(sv, 0) + 1
+            pl = str(sf.get("pillar", "code-quality"))
+            by_pillar[pl] = by_pillar.get(pl, 0) + 1
+
+        top_proj = ranked_projects[0] if ranked_projects else None
+        arch_summary = (top_proj.architecture_graph or {}).get("stats") if top_proj and top_proj.architecture_graph else None
+
         final_response = AnalysisResponse(
             is_demo=False,
             target_type=target_type,
@@ -310,7 +380,18 @@ class AnalysisService:
             status=AnalysisStage.COMPLETED,
             user_profile=user_profile,
             excluded_repositories=excluded,
-            comparison_summary=comparison_summary
+            comparison_summary=comparison_summary,
+            branch=top_proj.default_branch if top_proj else None,
+            commit_sha=top_proj.commit_sha if top_proj else None,
+            analyzer_version=settings.ANALYZER_VERSION,
+            rubric_version=settings.RUBRIC_VERSION,
+            ruleset_version=settings.RULESET_VERSION,
+            findings_summary={
+                "total": len(all_structured),
+                "by_severity": by_sev,
+                "by_pillar": by_pillar,
+            },
+            architecture_summary=arch_summary,
         )
 
         if analysis_id:

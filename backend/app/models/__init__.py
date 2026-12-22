@@ -3,6 +3,42 @@ from app.models.evaluation import Evaluation
 from app.models.project import EvaluatedProject
 from app.models.review_note import ReviewNote
 from app.models.audit import AuditRecord
+from app.models.intelligence import (
+    AnalysisFinding,
+    ArchitectureSnapshot,
+    FindingRuleMetadata,
+)
+from app.models.part2 import (
+    ImprovementPlan,
+    ImprovementTask,
+    TaskFinding,
+    TaskActivity,
+    TaskVerification,
+    MentorConversation,
+    MentorMessage,
+    DependencySnapshot,
+    RepositoryDependency,
+    DependencyRelationship,
+    VulnerabilityAdvisory,
+    DependencyVulnerability,
+)
+from app.models.part3 import (
+    Hackathon,
+    HackathonTeam,
+    TeamMember,
+    ProjectSubmission,
+    SubmissionVersion,
+    ReviewerAssignment,
+    ReviewerEvaluation,
+    EvaluationAuditLog,
+    PublishedResult,
+    GitHubInstallation,
+    GitHubWebhookDelivery,
+    QualityGatePolicy,
+    PullRequestRecord,
+    PullRequestAnalysis,
+    ShareableReport,
+)
 
 __all__ = [
     "User",
@@ -10,5 +46,35 @@ __all__ = [
     "EvaluatedProject",
     "ReviewNote",
     "AuditRecord",
+    "AnalysisFinding",
+    "ArchitectureSnapshot",
+    "FindingRuleMetadata",
+    "ImprovementPlan",
+    "ImprovementTask",
+    "TaskFinding",
+    "TaskActivity",
+    "TaskVerification",
+    "MentorConversation",
+    "MentorMessage",
+    "DependencySnapshot",
+    "RepositoryDependency",
+    "DependencyRelationship",
+    "VulnerabilityAdvisory",
+    "DependencyVulnerability",
+    "Hackathon",
+    "HackathonTeam",
+    "TeamMember",
+    "ProjectSubmission",
+    "SubmissionVersion",
+    "ReviewerAssignment",
+    "ReviewerEvaluation",
+    "EvaluationAuditLog",
+    "PublishedResult",
+    "GitHubInstallation",
+    "GitHubWebhookDelivery",
+    "QualityGatePolicy",
+    "PullRequestRecord",
+    "PullRequestAnalysis",
+    "ShareableReport",
 ]
 

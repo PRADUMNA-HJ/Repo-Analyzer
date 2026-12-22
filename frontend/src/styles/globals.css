@@ -101,4 +101,347 @@
     border: 1px solid rgba(236, 72, 153, 0.3);
     box-shadow: 0 0 15px -3px rgba(236, 72, 153, 0.25);
   }
+
+  /* =========================================================
+     Landing Page Backdrop — Deep Midnight Teal Topographic
+     ========================================================= */
+  .reposcope-landing-backdrop {
+    background: linear-gradient(180deg, #01060a 0%, #021118 44%, #031c26 78%, #021017 100%);
+  }
+
+  .reposcope-landing-glow {
+    background:
+      radial-gradient(ellipse 68% 45% at 50% 74%, rgba(16, 138, 166, 0.34) 0%, rgba(7, 68, 86, 0.16) 42%, transparent 74%),
+      radial-gradient(ellipse 40% 30% at 18% 70%, rgba(34, 211, 238, 0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 42% 32% at 84% 72%, rgba(14, 165, 198, 0.14) 0%, transparent 70%);
+  }
+
+  @keyframes reposcopeSpikePulse {
+    0%, 100% {
+      opacity: 0.72;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .reposcope-spike-pulse {
+    animation-name: reposcopeSpikePulse;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+
+  @keyframes reposcopeContourDrift {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  .reposcope-contour-drift {
+    animation: reposcopeContourDrift 11s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+
+  /* =========================================================
+     Light Mode Landing Backdrop — Calm Sage-Teal-Peach Horizon
+     ========================================================= */
+  .reposcope-landing-backdrop-light {
+    background:
+      radial-gradient(ellipse 60% 45% at 15% 15%, rgba(242, 200, 160, 0.55) 0%, transparent 65%),
+      radial-gradient(ellipse 55% 45% at 85% 20%, rgba(186, 224, 214, 0.70) 0%, transparent 65%),
+      radial-gradient(ellipse 65% 48% at 50% 85%, rgba(164, 216, 224, 0.65) 0%, transparent 72%),
+      linear-gradient(160deg, #e7e9de 0%, #d8e9e4 52%, #dce4ee 100%);
+  }
+
+  /* =========================================================
+     Non-Landing Workspace Backdrops (Light & Dark)
+     ========================================================= */
+  .reposcope-workspace-backdrop {
+    background: #e6c6bc;
+  }
+
+  /* Calmed brightness: soft apricot-orange + pale sage green + rose pink + lavender */
+  .reposcope-workspace-mesh {
+    background:
+      radial-gradient(circle at 8% 12%, rgba(243, 198, 152, 0.90) 0%, rgba(240, 208, 174, 0.55) 28%, rgba(240, 208, 174, 0) 60%),
+      radial-gradient(circle at 26% 78%, rgba(196, 224, 186, 0.88) 0%, rgba(206, 228, 196, 0.50) 32%, rgba(206, 228, 196, 0) 64%),
+      radial-gradient(circle at 86% 12%, rgba(238, 118, 170, 0.84) 0%, rgba(240, 134, 178, 0.45) 34%, rgba(240, 134, 178, 0) 66%),
+      radial-gradient(circle at 90% 88%, rgba(178, 150, 228, 0.86) 0%, rgba(192, 166, 232, 0.46) 36%, rgba(192, 166, 232, 0) 68%),
+      linear-gradient(132deg, #eed2ba 0%, #dfdecb 32%, #ebb2c8 68%, #bfa8e4 100%);
+  }
+
+  .reposcope-workspace-backdrop-dark {
+    background: #070a14;
+  }
+
+  .reposcope-workspace-mesh-dark {
+    background:
+      radial-gradient(circle at 12% 14%, rgba(14, 116, 144, 0.24) 0%, transparent 52%),
+      radial-gradient(circle at 88% 12%, rgba(139, 92, 246, 0.24) 0%, transparent 52%),
+      radial-gradient(circle at 82% 86%, rgba(236, 72, 153, 0.14) 0%, transparent 50%),
+      linear-gradient(145deg, #070a14 0%, #0d1224 52%, #0a101f 100%);
+  }
+
+  .reposcope-workspace-grain {
+    opacity: 0.26;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.85'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 180px 180px;
+  }
+
+  /* =========================================================
+     Dark Mode Non-Landing Headings (switch deep plum -> crisp white)
+     ========================================================= */
+  .workspace-dark-theme main [class*="text-[#1E1338]"] {
+    color: #F8FAFC !important;
+  }
+  .workspace-dark-theme main [class*="text-[#2D2148]"],
+  .workspace-dark-theme main [class*="text-[#3D2E5E]"] {
+    color: #CBD5E1 !important;
+  }
+  .workspace-dark-theme main [class*="border-[#1E1338]"] {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+  }
+
+  /* =========================================================
+     Light Mode Landing Page Overrides
+     ========================================================= */
+  .landing-light-theme main [class*="bg-[#101629]"],
+  .landing-light-theme main [class*="bg-[#151D33]"],
+  .landing-light-theme main [class*="from-[#151D33]"] {
+    background-color: rgba(190, 228, 224, 0.78) !important;
+    background-image: linear-gradient(145deg, rgba(192, 232, 226, 0.82) 0%, rgba(192, 222, 238, 0.78) 100%) !important;
+    backdrop-filter: blur(16px);
+    border-color: rgba(68, 162, 170, 0.45) !important;
+    box-shadow: 0 12px 30px -14px rgba(18, 76, 88, 0.16);
+  }
+  .landing-light-theme main [class*="bg-[#080B16]"] {
+    background-color: rgba(226, 242, 240, 0.86) !important;
+    border-color: rgba(42, 128, 138, 0.25) !important;
+  }
+  .landing-light-theme main .text-white:not(button[class*="bg-gradient"] *):not(a[class*="bg-gradient"] *):not([class*="bg-gradient"]) {
+    color: #0E2B36 !important;
+  }
+  .landing-light-theme main .text-slate-100,
+  .landing-light-theme main .text-slate-200 {
+    color: #163B49 !important;
+  }
+  .landing-light-theme main .text-slate-300,
+  .landing-light-theme main .text-slate-400 {
+    color: #2C5766 !important;
+  }
+  .landing-light-theme main .text-slate-500 {
+    color: #466E7C !important;
+  }
+  .landing-light-theme main button[class*="bg-gradient"],
+  .landing-light-theme main a[class*="bg-gradient"],
+  .landing-light-theme main button[class*="bg-gradient"] *,
+  .landing-light-theme main a[class*="bg-gradient"] * {
+    color: #FFFFFF !important;
+  }
+  .landing-light-theme header nav a:not([class*="bg-gradient"]),
+  .landing-light-theme header nav button,
+  .landing-light-theme header .text-slate-200,
+  .landing-light-theme header .text-slate-300 {
+    color: #163B49 !important;
+  }
+  .landing-light-theme header [class*="bg-[#101629]"],
+  .landing-light-theme header [class*="bg-[#151D33]"] {
+    background-color: rgba(214, 241, 237, 0.82) !important;
+    border-color: rgba(58, 152, 160, 0.35) !important;
+    color: #163B49 !important;
+  }
+  .landing-light-theme footer .text-white,
+  .landing-light-theme footer h4 {
+    color: #0E2B36 !important;
+  }
+  .landing-light-theme footer .text-slate-300,
+  .landing-light-theme footer .text-slate-400 {
+    color: #25505E !important;
+  }
+  .landing-light-theme footer [class*="bg-[#101629]"] {
+    background-color: rgba(214, 241, 237, 0.78) !important;
+    border-color: rgba(58, 152, 160, 0.35) !important;
+  }
+
+  /* =========================================================
+     More vibrant cool mint-teal / aqua-sky panels for Light Workspace
+     (complements apricot-orange, pale sage, rose-pink & lavender)
+     ========================================================= */
+  .workspace-light-theme main [class*="bg-[#101629]"],
+  .workspace-light-theme main [class*="bg-[#151D33]"],
+  .workspace-light-theme main [class*="bg-[#1A2440]"],
+  .workspace-light-theme main [class*="bg-[#1B2542]"],
+  .workspace-light-theme main [class*="from-[#151D33]"] {
+    background-color: rgba(176, 230, 224, 0.80) !important;
+    background-image: linear-gradient(140deg, rgba(174, 232, 223, 0.84) 0%, rgba(168, 214, 238, 0.80) 100%) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-color: rgba(56, 156, 168, 0.56) !important;
+    box-shadow: 0 14px 34px -14px rgba(14, 72, 92, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  .workspace-light-theme main [class*="bg-[#080B16]"] {
+    background-color: rgba(214, 242, 241, 0.88) !important;
+    border-color: rgba(38, 132, 148, 0.34) !important;
+  }
+
+  .workspace-light-theme main [class*="bg-[#0D1326]"] {
+    background-color: rgba(196, 234, 234, 0.84) !important;
+    border-color: rgba(38, 132, 148, 0.30) !important;
+  }
+
+  /* Hairline dividers & card borders */
+  .workspace-light-theme main [class*="border-white/5"],
+  .workspace-light-theme main [class*="border-white/10"],
+  .workspace-light-theme main [class*="border-white/15"],
+  .workspace-light-theme main [class*="divide-white/5"] > * {
+    border-color: rgba(26, 98, 114, 0.16) !important;
+  }
+
+  /* Subtle cool-teal hover/pill backgrounds */
+  .workspace-light-theme main [class*="bg-white/5"] {
+    background-color: rgba(24, 112, 128, 0.08) !important;
+  }
+  .workspace-light-theme main [class*="bg-white/10"] {
+    background-color: rgba(24, 112, 128, 0.13) !important;
+  }
+
+  /* Readable deep slate-teal typography inside mint-sky cards */
+  .workspace-light-theme main .text-white:not([class*="bg-gradient"]):not([class*="bg-purple-600"]):not([class*="bg-emerald-600"]):not([class*="bg-indigo-600"]):not([class*="bg-blue-600"]):not([class*="bg-rose-600"]):not([class*="bg-cyan-600"]):not([class*="bg-pink-600"]):not(button[class*="bg-gradient"] *):not(button[class*="bg-purple-600"] *):not(button[class*="bg-emerald-600"] *):not(button[class*="bg-indigo-600"] *):not(a[class*="bg-gradient"] *) {
+    color: #132C38 !important;
+  }
+
+  .workspace-light-theme main .text-slate-100,
+  .workspace-light-theme main .text-slate-200 {
+    color: #1B3B49 !important;
+  }
+  .workspace-light-theme main .text-slate-300 {
+    color: #2A5061 !important;
+  }
+  .workspace-light-theme main .text-slate-400 {
+    color: #416878 !important;
+  }
+  .workspace-light-theme main .text-slate-500 {
+    color: #547A89 !important;
+  }
+
+  /* Keep colored semantic accents crisp on mint-sky cards */
+  .workspace-light-theme main .text-cyan-200,
+  .workspace-light-theme main .text-cyan-300,
+  .workspace-light-theme main .text-cyan-400 {
+    color: #0E7490 !important;
+  }
+  .workspace-light-theme main .text-purple-200,
+  .workspace-light-theme main .text-purple-300,
+  .workspace-light-theme main .text-purple-400 {
+    color: #6D28D9 !important;
+  }
+  .workspace-light-theme main .text-emerald-200,
+  .workspace-light-theme main .text-emerald-300,
+  .workspace-light-theme main .text-emerald-400 {
+    color: #047857 !important;
+  }
+  .workspace-light-theme main .text-amber-200,
+  .workspace-light-theme main .text-amber-300,
+  .workspace-light-theme main .text-amber-400 {
+    color: #B45309 !important;
+  }
+  .workspace-light-theme main .text-rose-200,
+  .workspace-light-theme main .text-rose-300,
+  .workspace-light-theme main .text-rose-400 {
+    color: #BE123C !important;
+  }
+
+  /* Keep vibrant solid/gradient buttons crisp white */
+  .workspace-light-theme main button[class*="bg-gradient"],
+  .workspace-light-theme main a[class*="bg-gradient"],
+  .workspace-light-theme main button[class*="bg-purple-600"],
+  .workspace-light-theme main button[class*="bg-emerald-600"],
+  .workspace-light-theme main button[class*="bg-indigo-600"],
+  .workspace-light-theme main button[class*="bg-rose-600"] {
+    color: #FFFFFF !important;
+  }
+  .workspace-light-theme main button[class*="bg-gradient"] *,
+  .workspace-light-theme main a[class*="bg-gradient"] *,
+  .workspace-light-theme main button[class*="bg-purple-600"] *,
+  .workspace-light-theme main button[class*="bg-emerald-600"] *,
+  .workspace-light-theme main button[class*="bg-indigo-600"] * {
+    color: #FFFFFF !important;
+  }
+
+  /* Placeholder & select option readability */
+  .workspace-light-theme main input::placeholder,
+  .workspace-light-theme main textarea::placeholder {
+    color: #5C8190 !important;
+  }
+  .workspace-light-theme main select option {
+    background-color: #ECFAF9;
+    color: #132C38;
+  }
+
+  /* Ensure gradient text spans inside light cards stay legible */
+  .workspace-light-theme main .bg-clip-text.text-transparent {
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Preserve white text on dark toast/error alert boxes */
+  .workspace-light-theme main [class*="bg-[#2A1020]"],
+  .workspace-light-theme main [class*="bg-[#2A1020]"] * {
+    color: #FFE4E6 !important;
+  }
+
+  /* Match Navbar & Footer typography cleanly on cool mint-sky glass */
+  .workspace-light-theme header nav a:not([class*="bg-gradient"]),
+  .workspace-light-theme header nav button {
+    color: #1F4554 !important;
+  }
+  .workspace-light-theme header nav a:hover,
+  .workspace-light-theme header nav button:hover {
+    color: #0E2A36 !important;
+    background-color: rgba(14, 116, 144, 0.12) !important;
+  }
+  .workspace-light-theme header [class*="bg-[#101629]"],
+  .workspace-light-theme header [class*="bg-[#151D33]"] {
+    background-color: rgba(235, 249, 248, 0.78) !important;
+    border-color: rgba(46, 134, 150, 0.24) !important;
+    color: #1B3B49 !important;
+  }
+  .workspace-light-theme header .text-white:not([class*="bg-gradient"] *):not(a[class*="bg-gradient"]) {
+    color: #132C38 !important;
+  }
+  .workspace-light-theme header .text-slate-200,
+  .workspace-light-theme header .text-slate-300 {
+    color: #1F4554 !important;
+  }
+  .workspace-light-theme header .text-purple-300,
+  .workspace-light-theme header .text-purple-400 {
+    color: #6D28D9 !important;
+  }
+  .workspace-light-theme header .text-cyan-400 {
+    color: #0E7490 !important;
+  }
+
+  .workspace-light-theme footer .text-white,
+  .workspace-light-theme footer h4 {
+    color: #132C38 !important;
+  }
+  .workspace-light-theme footer .text-slate-300,
+  .workspace-light-theme footer .text-slate-400 {
+    color: #2A5061 !important;
+  }
+  .workspace-light-theme footer .text-slate-500 {
+    color: #466C7C !important;
+  }
+  .workspace-light-theme footer [class*="bg-[#101629]"] {
+    background-color: rgba(235, 249, 248, 0.74) !important;
+    border-color: rgba(46, 134, 150, 0.22) !important;
+  }
+  .workspace-light-theme footer [class*="border-white/5"] {
+    border-color: rgba(26, 98, 114, 0.16) !important;
+  }
 }

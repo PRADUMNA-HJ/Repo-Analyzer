@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Layers, Menu, X, ArrowRight, User as UserIcon, LogOut, ShieldCheck, History, Sparkles } from 'lucide-react';
+import { Layers, Menu, X, ArrowRight, User as UserIcon, LogOut, ShieldCheck, History, Sparkles, GitCompare, Trophy, GitPullRequest, Sun, Moon } from 'lucide-react';
 import { checkHealth } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { AuthModal } from '../auth/AuthModal';
 
 export const Navbar: React.FC = () => {
@@ -12,6 +13,7 @@ export const Navbar: React.FC = () => {
   const [apiStatus, setApiStatus] = useState<'checking' | 'online' | 'offline'>('checking');
 
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -55,13 +57,20 @@ export const Navbar: React.FC = () => {
     }
   };
 
+  const isLanding = location.pathname === '/';
+  const isLight = theme === 'light';
+
   return (
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled
-            ? 'bg-[#080B16]/85 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/40'
-            : 'bg-transparent border-b border-transparent'
+          isLight
+            ? 'bg-[#BFE5DF]/80 backdrop-blur-xl border-b border-[#59B0B5]/55 shadow-lg shadow-teal-950/10'
+            : isLanding
+            ? isScrolled
+              ? 'bg-[#010A10]/85 backdrop-blur-xl border-b border-cyan-500/15 shadow-2xl shadow-black/50'
+              : 'bg-transparent border-b border-transparent'
+            : 'bg-[#0B0D1C]/85 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/40'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -79,7 +88,13 @@ export const Navbar: React.FC = () => {
               </div>
               <div>
                 <span className="text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
-                  <span className="bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent">
+                  <span
+                    className={
+                      !isLight
+                        ? 'bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent'
+                        : 'text-[#0E2B36]'
+                    }
+                  >
                     RepoScope
                   </span>
                   <span className="text-[10px] font-mono font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-gradient-to-r from-purple-500/20 to-blue-500/20 text-purple-300 border border-purple-500/30 flex items-center gap-1 shadow-sm">
@@ -87,14 +102,26 @@ export const Navbar: React.FC = () => {
                     v3.0
                   </span>
                 </span>
-                <span className="block text-[11px] font-medium bg-gradient-to-r from-purple-400 via-indigo-300 to-cyan-400 bg-clip-text text-transparent tracking-wide">
+                <span
+                  className={`block text-[11px] font-medium tracking-wide ${
+                    !isLight
+                      ? 'bg-gradient-to-r from-purple-400 via-indigo-300 to-cyan-400 bg-clip-text text-transparent'
+                      : 'text-[#1F5666]'
+                  }`}
+                >
                   GitHub Project Intelligence
                 </span>
               </div>
             </Link>
 
             {/* Desktop Navigation Links */}
-            <nav className="hidden md:flex items-center space-x-1 lg:space-x-1.5 p-1 rounded-2xl bg-[#101629]/70 border border-white/5 backdrop-blur-md">
+            <nav
+              className={`hidden md:flex items-center space-x-1 lg:space-x-1.5 p-1 rounded-2xl border backdrop-blur-md ${
+                isLight
+                  ? 'bg-[#D4F0EC]/72 border-[#5EB1B6]/50'
+                  : 'bg-[#101629]/70 border-white/10'
+              }`}
+            >
               <Link
                 to="/"
                 className={`px-3.5 py-1.5 rounded-xl text-xs lg:text-sm font-semibold transition-all duration-200 ${
@@ -126,6 +153,39 @@ export const Navbar: React.FC = () => {
                 <History className="w-3.5 h-3.5 text-cyan-400" />
                 <span>History</span>
               </Link>
+              <Link
+                to="/compare"
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs lg:text-sm font-semibold transition-all duration-200 ${
+                  location.pathname === '/compare'
+                    ? 'text-white bg-gradient-to-r from-purple-500/20 to-blue-500/20 border border-purple-500/30 shadow-sm'
+                    : 'text-slate-300 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <GitCompare className="w-3.5 h-3.5 text-purple-400" />
+                <span>Compare</span>
+              </Link>
+              <Link
+                to="/hackathons"
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs lg:text-sm font-semibold transition-all duration-200 ${
+                  location.pathname === '/hackathons'
+                    ? 'text-white bg-gradient-to-r from-purple-500/20 to-blue-500/20 border border-purple-500/30 shadow-sm'
+                    : 'text-slate-300 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <Trophy className="w-3.5 h-3.5 text-amber-400" />
+                <span>Hackathons</span>
+              </Link>
+              <Link
+                to="/pull-requests"
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs lg:text-sm font-semibold transition-all duration-200 ${
+                  location.pathname === '/pull-requests'
+                    ? 'text-white bg-gradient-to-r from-purple-500/20 to-blue-500/20 border border-purple-500/30 shadow-sm'
+                    : 'text-slate-300 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <GitPullRequest className="w-3.5 h-3.5 text-cyan-400" />
+                <span>PR Gate</span>
+              </Link>
               <button
                 onClick={() => handleNavClick('features')}
                 className="px-3.5 py-1.5 rounded-xl text-xs lg:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
@@ -141,7 +201,22 @@ export const Navbar: React.FC = () => {
             </nav>
 
             {/* Right Action Buttons */}
-            <div className="hidden md:flex items-center space-x-3">
+            <div className="hidden md:flex items-center space-x-2.5">
+              {/* Theme Toggle (Dark / Light) */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+                title={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+                className={`p-2 rounded-xl border transition-all cursor-pointer ${
+                  isLight
+                    ? 'bg-[#D8F2EE]/85 border-[#57ACB2]/50 text-[#0F3542] hover:bg-[#B2E3DC]'
+                    : 'bg-[#101629] border-white/10 text-amber-300 hover:bg-[#1A2440]'
+                }`}
+              >
+                {isLight ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+              </button>
+
               {/* API Status Indicator */}
               <div
                 className="flex items-center space-x-2 px-3 py-1.5 rounded-full text-xs bg-[#101629] border border-white/10 text-slate-300 shadow-inner"
@@ -210,8 +285,20 @@ export const Navbar: React.FC = () => {
               </Link>
             </div>
 
-            {/* Mobile Hamburger Button */}
+            {/* Mobile Theme Toggle + Hamburger Button */}
             <div className="flex md:hidden items-center space-x-2">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
+                className={`p-2.5 rounded-xl border transition-colors cursor-pointer ${
+                  isLight
+                    ? 'bg-[#D8F2EE]/85 border-[#57ACB2]/50 text-[#0F3542]'
+                    : 'bg-[#101629] border-white/10 text-amber-300'
+                }`}
+              >
+                {isLight ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+              </button>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -247,6 +334,27 @@ export const Navbar: React.FC = () => {
               className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/5"
             >
               Evaluation History
+            </Link>
+            <Link
+              to="/compare"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/5"
+            >
+              Compare Snapshots
+            </Link>
+            <Link
+              to="/hackathons"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/5"
+            >
+              Hackathons
+            </Link>
+            <Link
+              to="/pull-requests"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:text-white hover:bg-white/5"
+            >
+              PR Quality Gate
             </Link>
             <button
               onClick={() => handleNavClick('features')}

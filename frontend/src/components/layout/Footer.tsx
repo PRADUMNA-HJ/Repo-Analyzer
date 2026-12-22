@@ -1,10 +1,24 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Layers, Github, Terminal, Sparkles, Shield, Heart } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 
 export const Footer: React.FC = () => {
+  const { pathname } = useLocation();
+  const { theme } = useTheme();
+  const isLanding = pathname === '/';
+  const isLight = theme === 'light';
+
   return (
-    <footer className="border-t border-white/5 bg-[#080B16] text-slate-400 relative overflow-hidden">
+    <footer
+      className={`border-t relative overflow-hidden backdrop-blur-xl transition-colors duration-300 ${
+        isLight
+          ? 'border-[#59B0B5]/50 bg-[#BCE3DD]/80 text-[#1E4552]'
+          : isLanding
+          ? 'border-cyan-500/10 bg-[#01090F]/80 text-slate-400'
+          : 'border-white/10 bg-[#0B0D1C]/88 text-slate-400'
+      }`}
+    >
       {/* Background glow subtle effect */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-24 bg-gradient-to-r from-purple-600/10 via-blue-600/10 to-cyan-600/10 blur-3xl pointer-events-none" />
 

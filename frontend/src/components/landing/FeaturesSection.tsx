@@ -97,7 +97,7 @@ const features: FeatureItem[] = [
 
 export const FeaturesSection: React.FC = () => {
   return (
-    <section id="features" className="py-24 relative overflow-hidden bg-[#080B16]">
+    <section id="features" className="py-24 relative overflow-hidden bg-transparent">
       {/* Background ambient light */}
       <div className="absolute top-1/2 right-1/4 w-[600px] h-[400px] bg-gradient-to-r from-purple-600/10 to-blue-600/10 blur-[140px] pointer-events-none -z-10" />
 

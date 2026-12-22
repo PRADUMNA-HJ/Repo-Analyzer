@@ -4,7 +4,7 @@ import { ArrowRight, Sparkles, Terminal, ShieldCheck } from 'lucide-react';
 
 export const CtaSection: React.FC = () => {
   return (
-    <section className="py-24 relative overflow-hidden bg-[#080B16]">
+    <section className="py-24 relative overflow-hidden bg-transparent">
       {/* Background radial glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-gradient-to-r from-[#8B5CF6]/20 via-[#3B82F6]/20 to-[#22D3EE]/20 blur-[130px] pointer-events-none -z-10" />
 

@@ -11,6 +11,13 @@ import { ProfileHeader } from '../components/analyzer/ProfileHeader';
 import { ProjectCard } from '../components/analyzer/ProjectCard';
 import { ProjectComparisonTable } from '../components/analyzer/ProjectComparisonTable';
 import { ProjectDetailModal } from '../components/analyzer/ProjectDetailModal';
+import { FindingsExplorer } from '../components/analyzer/FindingsExplorer';
+import { ArchitectureExplorer } from '../components/analyzer/ArchitectureExplorer';
+import { ComparisonDashboard } from '../components/analyzer/ComparisonDashboard';
+import { ImprovementPlanner } from '../components/analyzer/ImprovementPlanner';
+import { AiMentorPanel } from '../components/analyzer/AiMentorPanel';
+import { DependencySecurityPanel } from '../components/analyzer/DependencySecurityPanel';
+import { ShareReportModal } from '../components/analyzer/ShareReportModal';
 import {
   Github,
   Search,
@@ -22,8 +29,16 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
+  Share2,
   Trophy,
   BarChart2,
+  ShieldAlert,
+  Network,
+  GitCompare,
+  LayoutDashboard,
+  ListChecks,
+  Bot,
+  Package,
 } from 'lucide-react';
 import { formatScore, getScoreColor } from '../lib/utils';
 
@@ -40,6 +55,10 @@ export const AnalyzerPage: React.FC = () => {
   const [demoMode, setDemoMode] = useState<boolean>(false);
   const [showExcluded, setShowExcluded] = useState<boolean>(false);
   const [downloadingPdf, setDownloadingPdf] = useState<boolean>(false);
+  const [shareModalOpen, setShareModalOpen] = useState<boolean>(false);
+  const [workspaceTab, setWorkspaceTab] = useState<
+    'overview' | 'findings' | 'architecture' | 'planner' | 'mentor' | 'dependencies' | 'compare'
+  >('overview');
 
   const isMountedRef = useRef<boolean>(true);
 
@@ -194,23 +213,20 @@ export const AnalyzerPage: React.FC = () => {
 
   return (
     <Layout>
-      <div className="py-12 md:py-20 relative bg-[#080B16] min-h-screen">
-        {/* Glow ambient background */}
-        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-r from-purple-600/15 via-blue-600/15 to-cyan-600/15 blur-[140px] pointer-events-none -z-10" />
-
+      <div className="py-12 md:py-20 relative bg-transparent min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           {/* Page Heading */}
           <div className="text-center max-w-3xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#151D33] border border-white/10 text-xs text-slate-200 shadow-md">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#151D33]/90 border border-white/15 text-xs text-slate-100 shadow-lg backdrop-blur-md">
               <Terminal className="w-3.5 h-3.5 text-cyan-400" />
               <span className="font-semibold">Phase 2 Live GitHub Intelligence Engine</span>
-              <span className="text-slate-600">|</span>
-              <span className="text-purple-400 font-mono text-[11px]">Static AST Inspection</span>
+              <span className="text-slate-500">|</span>
+              <span className="text-purple-300 font-mono text-[11px]">Static AST Inspection</span>
             </div>
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-[#1E1338] leading-tight">
               GitHub Project Analyzer
             </h1>
-            <p className="text-base sm:text-lg text-slate-400 leading-relaxed">
+            <p className="text-base sm:text-lg text-[#3D2E5E] font-medium leading-relaxed">
               Discover, inspect and evaluate software projects from any public GitHub profile or repository.
             </p>
           </div>
@@ -322,7 +338,7 @@ export const AnalyzerPage: React.FC = () => {
 
             {/* Validation Error Message */}
             {errors.githubUrl && (
-              <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs sm:text-sm flex items-start space-x-2.5 animate-fadeIn">
+              <div className="p-3.5 rounded-2xl bg-[#2A1020]/92 border border-rose-500/40 text-rose-200 text-xs sm:text-sm flex items-start space-x-2.5 animate-fadeIn shadow-lg backdrop-blur-md">
                 <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                 <span>{errors.githubUrl.message}</span>
               </div>
@@ -431,6 +447,72 @@ export const AnalyzerPage: React.FC = () => {
                 />
               )}
 
+              {/* Part 1 Intelligence Workspace Navigation & Version Strip */}
+              {analysisResult.analysis_id && (
+                <div className="p-2 rounded-2xl bg-[#101629] border border-white/10 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="w-3.5 h-3.5" /> },
+                      {
+                        id: 'findings',
+                        label: `Findings${analysisResult.findings_summary?.total !== undefined ? ` (${analysisResult.findings_summary.total})` : ''}`,
+                        icon: <ShieldAlert className="w-3.5 h-3.5" />,
+                      },
+                      { id: 'architecture', label: 'Architecture', icon: <Network className="w-3.5 h-3.5" /> },
+                      { id: 'planner', label: 'Planner', icon: <ListChecks className="w-3.5 h-3.5" /> },
+                      { id: 'mentor', label: 'AI Mentor', icon: <Bot className="w-3.5 h-3.5" /> },
+                      { id: 'dependencies', label: 'Dependencies', icon: <Package className="w-3.5 h-3.5" /> },
+                      { id: 'compare', label: 'Compare', icon: <GitCompare className="w-3.5 h-3.5" /> },
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setWorkspaceTab(tab.id as typeof workspaceTab)}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          workspaceTab === tab.id
+                            ? 'bg-gradient-to-r from-purple-600/35 to-blue-600/35 text-white border border-purple-400/50 shadow-sm'
+                            : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
+                        }`}
+                      >
+                        {tab.icon}
+                        <span>{tab.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="px-3 flex flex-wrap items-center gap-2 text-[10px] font-mono text-slate-400">
+                    {analysisResult.commit_sha && (
+                      <span className="px-2 py-0.5 rounded bg-white/5 text-cyan-300">
+                        commit {analysisResult.commit_sha.slice(0, 7)}
+                      </span>
+                    )}
+                    <span>analyzer v{analysisResult.analyzer_version || '3.1.0'}</span>
+                    <span>•</span>
+                    <span>rubric v{analysisResult.rubric_version || '2.1.0'}</span>
+                    <span>•</span>
+                    <span>rules v{analysisResult.ruleset_version || '1.0.0'}</span>
+                  </div>
+                </div>
+              )}
+
+              {workspaceTab === 'findings' && analysisResult.analysis_id ? (
+                <FindingsExplorer analysisId={analysisResult.analysis_id} />
+              ) : workspaceTab === 'architecture' && analysisResult.analysis_id ? (
+                <ArchitectureExplorer analysisId={analysisResult.analysis_id} />
+              ) : workspaceTab === 'planner' && analysisResult.analysis_id ? (
+                <ImprovementPlanner analysisId={analysisResult.analysis_id} />
+              ) : workspaceTab === 'mentor' && analysisResult.analysis_id ? (
+                <AiMentorPanel
+                  analysisId={analysisResult.analysis_id}
+                  repositoryName={analysisResult.target_identifier}
+                  commitSha={analysisResult.commit_sha}
+                />
+              ) : workspaceTab === 'dependencies' && analysisResult.analysis_id ? (
+                <DependencySecurityPanel analysisId={analysisResult.analysis_id} />
+              ) : workspaceTab === 'compare' && analysisResult.analysis_id ? (
+                <ComparisonDashboard initialToId={analysisResult.analysis_id} />
+              ) : (
+                <>
+
               {/* Top Project Executive Overview Card */}
               {topProject && (
                 <div className="rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#151D33] via-[#1A2440] to-[#151D33] border border-white/10 shadow-2xl relative overflow-hidden">
@@ -521,16 +603,16 @@ export const AnalyzerPage: React.FC = () => {
               )}
 
               {/* Section Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1E1338]/15 pb-5">
                 <div>
-                  <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-2">
+                  <h2 className="text-2xl sm:text-3xl font-black text-[#1E1338] tracking-tight flex items-center gap-2">
                     Top Evaluated Projects
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-400">
+                  <p className="text-xs sm:text-sm text-[#3D2E5E] font-medium">
                     Selected and ranked according to the 8-pillar evidence-based scoring rubric.
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[#3D2E5E]">
                   <button
                     type="button"
                     onClick={handleDownloadPdf}
@@ -544,9 +626,19 @@ export const AnalyzerPage: React.FC = () => {
                     )}
                     <span>Download Academic PDF Dossier</span>
                   </button>
-                  <div className="flex items-center space-x-1.5 pl-2 border-l border-white/10 font-mono">
+                  {analysisResult.analysis_id && (
+                    <button
+                      type="button"
+                      onClick={() => setShareModalOpen(true)}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-cyan-200 bg-[#151D33] hover:bg-[#1E2942] border border-cyan-500/30 hover:border-cyan-400/60 transition-all cursor-pointer"
+                    >
+                      <Share2 className="w-3.5 h-3.5 text-cyan-400" />
+                      <span>Share / QR Report</span>
+                    </button>
+                  )}
+                  <div className="flex items-center space-x-1.5 pl-2 border-l border-[#1E1338]/20 font-mono">
                     <span>Evaluated:</span>
-                    <span className="text-slate-300">
+                    <span className="text-[#1E1338] font-bold">
                       {analysisResult.evaluation_date
                         ? new Date(analysisResult.evaluation_date).toLocaleTimeString()
                         : 'Just now'}
@@ -577,6 +669,8 @@ export const AnalyzerPage: React.FC = () => {
                 projects={analysisResult.analyzed_projects}
                 onSelectProject={(p) => setSelectedProject(p)}
               />
+                </>
+              )}
             </div>
           )}
         </div>
@@ -587,6 +681,16 @@ export const AnalyzerPage: React.FC = () => {
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
       />
+
+      {/* Share Public Report / QR Modal (Part 3) */}
+      {analysisResult?.analysis_id && (
+        <ShareReportModal
+          isOpen={shareModalOpen}
+          onClose={() => setShareModalOpen(false)}
+          analysisId={analysisResult.analysis_id}
+          targetIdentifier={analysisResult.target_identifier}
+        />
+      )}
     </Layout>
   );
 };

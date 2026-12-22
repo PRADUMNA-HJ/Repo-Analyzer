@@ -489,3 +489,84 @@ class AcademicPdfGenerator:
         )
         elements.append(Paragraph(appendix_text, self.styles["TableCell"]))
         return elements
+
+    def generate_hackathon_report_pdf(
+        self,
+        hackathon_name: str,
+        rubric_version: str,
+        submission_name: str,
+        team_name: str,
+        github_url: str,
+        commit_sha: Optional[str],
+        scores: Dict[str, Any],
+        reviews: List[Dict[str, Any]],
+    ) -> bytes:
+        """Generate an academic-grade PDF dossier for a hackathon project submission."""
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(
+            buffer,
+            pagesize=letter,
+            rightMargin=54,
+            leftMargin=54,
+            topMargin=54,
+            bottomMargin=54,
+            title=f"RepoScope Hackathon Dossier - {submission_name}",
+        )
+        elements: List[Any] = []
+        elements.append(Paragraph("RepoScope Hackathon Evaluation Dossier", self.styles["DossierTitle"]))
+        elements.append(Paragraph(f"{hackathon_name} | Rubric v{rubric_version}", self.styles["DossierSubtitle"]))
+        elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#6366F1"), spaceAfter=10))
+
+        meta = [
+            [Paragraph("<b>Project:</b>", self.styles["MetaLabel"]), Paragraph(submission_name, self.styles["MetaValue"])],
+            [Paragraph("<b>Team:</b>", self.styles["MetaLabel"]), Paragraph(team_name, self.styles["MetaValue"])],
+            [Paragraph("<b>Repository:</b>", self.styles["MetaLabel"]), Paragraph(github_url, self.styles["MetaValue"])],
+            [Paragraph("<b>Commit SHA:</b>", self.styles["MetaLabel"]), Paragraph(commit_sha or "N/A", self.styles["MetaValue"])],
+        ]
+        meta_tbl = Table(meta, colWidths=[120, 384])
+        meta_tbl.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
+            ("BOX", (0, 0), (-1, -1), 0.75, colors.HexColor("#CBD5E1")),
+            ("INNERGRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#E2E8F0")),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6),
+        ]))
+        elements.append(meta_tbl)
+        elements.append(Spacer(1, 12))
+
+        elements.append(Paragraph("Score Summary (Separate Technical vs. Human Evaluation)", self.styles["SectionHeader"]))
+        tech_val = f"{scores['technical_score']:.2f}/10" if scores.get("technical_score") is not None else "Not analyzed"
+        human_val = f"{scores['human_score']:.2f}/10" if scores.get("human_score") is not None else "Pending"
+        score_rows = [
+            [Paragraph("<b>Dimension</b>", self.styles["MetaLabel"]), Paragraph("<b>Score</b>", self.styles["MetaLabel"]), Paragraph("<b>Status</b>", self.styles["MetaLabel"])],
+            [Paragraph("RepoScope Automated Technical Score", self.styles["MetaValue"]), Paragraph(tech_val, self.styles["MetaValue"]), Paragraph("MACHINE-COMPUTED", self.styles["MetaValue"])],
+            [Paragraph("Human Judges Aggregated Score", self.styles["MetaValue"]), Paragraph(human_val, self.styles["MetaValue"]), Paragraph(str(scores.get("status_label", "PROVISIONAL")), self.styles["MetaValue"])],
+        ]
+        stbl = Table(score_rows, colWidths=[260, 120, 124])
+        stbl.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E2E8F0")),
+            ("BOX", (0, 0), (-1, -1), 0.75, colors.HexColor("#94A3B8")),
+            ("INNERGRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#CBD5E1")),
+            ("TOPPADDING", (0, 0), (-1, -1), 5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ("LEFTPADDING", (0, 0), (-1, -1), 6),
+        ]))
+        elements.append(stbl)
+        elements.append(Spacer(1, 12))
+
+        elements.append(Paragraph(f"Judge Reviews ({len(reviews)} finalized)", self.styles["SectionHeader"]))
+        if not reviews:
+            elements.append(Paragraph("No finalized human evaluations have been recorded yet.", self.styles["MetaValue"]))
+        else:
+            for idx, r in enumerate(reviews, start=1):
+                elements.append(Paragraph(
+                    f"<b>Judge #{idx}:</b> Weighted Score {r.get('weighted_score', 0):.2f}/10 | "
+                    f"Remarks: {r.get('comments') or 'None provided.'}",
+                    self.styles["MetaValue"],
+                ))
+                elements.append(Spacer(1, 6))
+
+        doc.build(elements, canvasmaker=NumberedCanvas)
+        return buffer.getvalue()
+

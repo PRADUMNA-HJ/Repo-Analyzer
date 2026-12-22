@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -21,11 +22,14 @@ import {
   TrendingUp,
   FolderGit2,
   ShieldCheck,
+  GitCompare,
 } from 'lucide-react';
 
 export const HistoryPage: React.FC = () => {
   const { isFaculty } = useAuth();
+  const navigate = useNavigate();
   const [evaluations, setEvaluations] = useState<EvaluationSummary[]>([]);
+  const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
   const [stats, setStats] = useState<EvaluationStats | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
@@ -74,6 +78,14 @@ export const HistoryPage: React.FC = () => {
     fetchHistory();
   };
 
+  const toggleCompareSelection = (id: string) => {
+    setSelectedForCompare((prev) => {
+      if (prev.includes(id)) return prev.filter((item) => item !== id);
+      if (prev.length >= 2) return [prev[1], id];
+      return [...prev, id];
+    });
+  };
+
   const handleDownload = async (id: string, targetIdentifier: string) => {
     setDownloadingId(id);
     try {
@@ -97,24 +109,37 @@ export const HistoryPage: React.FC = () => {
 
   return (
     <Layout>
-      <div className="py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 bg-[#080B16] min-h-screen">
-        {/* Glow ambient background */}
-        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-r from-purple-600/15 via-blue-600/10 to-cyan-600/15 blur-[140px] pointer-events-none -z-10" />
-
+      <div className="py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 bg-transparent min-h-screen">
         {/* Command Center Header */}
-        <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#151D33] border border-white/10 text-xs text-slate-200 shadow-md">
-            <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="font-semibold">Institutional Command Center</span>
-            <span className="text-slate-600">|</span>
-            <span className="text-purple-400 font-mono text-[11px]">Academic Registry & Archives</span>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#151D33]/90 border border-white/15 text-xs text-slate-100 shadow-lg backdrop-blur-md">
+              <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="font-semibold">Institutional Command Center</span>
+              <span className="text-slate-500">|</span>
+              <span className="text-purple-300 font-mono text-[11px]">Academic Registry & Archives</span>
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-black text-[#1E1338] tracking-tight leading-tight">
+              Evaluation History & Dossiers
+            </h1>
+            <p className="text-sm sm:text-base text-[#3D2E5E] font-medium max-w-3xl leading-relaxed">
+              Search, review, compare snapshots, and download official university evaluation dossiers for analyzed student portfolios and software repositories.
+            </p>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
-            Evaluation History & Dossiers
-          </h1>
-          <p className="text-sm sm:text-base text-slate-400 max-w-3xl leading-relaxed">
-            Search, review, and download official university evaluation dossiers for analyzed student portfolios and software repositories.
-          </p>
+
+          {selectedForCompare.length > 0 && (
+            <button
+              type="button"
+              disabled={selectedForCompare.length !== 2}
+              onClick={() =>
+                navigate(`/compare?from=${encodeURIComponent(selectedForCompare[0])}&to=${encodeURIComponent(selectedForCompare[1])}`)
+              }
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 shadow-lg transition-all cursor-pointer disabled:opacity-50"
+            >
+              <GitCompare className="w-4 h-4" />
+              <span>Compare Selected ({selectedForCompare.length}/2)</span>
+            </button>
+          )}
         </div>
 
         {/* Stats Summary Cards */}
@@ -228,6 +253,7 @@ export const HistoryPage: React.FC = () => {
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead>
                   <tr className="bg-[#101629] border-b border-white/5 text-slate-400 font-mono uppercase tracking-wider text-[11px]">
+                    <th className="p-4 sm:p-5 w-10">Diff</th>
                     <th className="p-4 sm:p-5">Target Candidate</th>
                     <th className="p-4 sm:p-5">Evaluation Date</th>
                     <th className="p-4 sm:p-5">Top Showcase Projects</th>
@@ -239,6 +265,15 @@ export const HistoryPage: React.FC = () => {
                 <tbody className="divide-y divide-white/5 text-slate-300">
                   {evaluations.map((ev) => (
                     <tr key={ev.id} className="hover:bg-white/[0.02] transition-colors">
+                      <td className="p-4 sm:p-5">
+                        <input
+                          type="checkbox"
+                          aria-label={`Select ${ev.target_identifier} for comparison`}
+                          checked={selectedForCompare.includes(ev.id)}
+                          onChange={() => toggleCompareSelection(ev.id)}
+                          className="w-4 h-4 accent-purple-500 cursor-pointer"
+                        />
+                      </td>
                       <td className="p-4 sm:p-5">
                         <div className="font-mono font-bold text-white text-sm">
                           github.com/{ev.target_identifier}

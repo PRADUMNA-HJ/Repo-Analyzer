@@ -1,0 +1,1 @@
+"""Architecture extraction language adapters."""

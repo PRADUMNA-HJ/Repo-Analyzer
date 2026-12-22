@@ -1,5 +1,8 @@
 from datetime import datetime, timezone
-from typing import List
+from typing import Any, Dict, List
+import uuid
+from app.analysis.findings.fingerprint import compute_finding_fingerprint
+from app.core.config import settings
 from app.schemas.analysis import (
     DetailedProjectAnalysis,
     LanguageBreakdown,
@@ -8,6 +11,126 @@ from app.schemas.analysis import (
     AnalysisResponse,
     AnalysisType,
 )
+
+
+def _build_demo_architecture_graph(repo_name: str) -> Dict[str, Any]:
+    """Clearly labeled illustrative architecture graph for Demo Mode."""
+    nodes = [
+        {"id": f"project:{repo_name}", "type": "PROJECT", "label": repo_name, "file_path": None, "language": None, "metadata": {"demo": True}},
+        {"id": "dir:backend", "type": "DIRECTORY", "label": "backend", "file_path": "backend", "language": None, "metadata": {"demo": True}},
+        {"id": "dir:frontend", "type": "DIRECTORY", "label": "frontend", "file_path": "frontend", "language": None, "metadata": {"demo": True}},
+        {"id": "file:backend/main.py", "type": "FILE", "label": "main.py", "file_path": "backend/main.py", "language": "Python", "metadata": {"parser_mode": "DEMO_ILLUSTRATIVE"}},
+        {"id": "file:backend/routes/events.py", "type": "FILE", "label": "events.py", "file_path": "backend/routes/events.py", "language": "Python", "metadata": {"parser_mode": "DEMO_ILLUSTRATIVE"}},
+        {"id": "file:backend/services/ticketing.py", "type": "FILE", "label": "ticketing.py", "file_path": "backend/services/ticketing.py", "language": "Python", "metadata": {"parser_mode": "DEMO_ILLUSTRATIVE"}},
+        {"id": "file:backend/models/event.py", "type": "FILE", "label": "event.py", "file_path": "backend/models/event.py", "language": "Python", "metadata": {"parser_mode": "DEMO_ILLUSTRATIVE"}},
+        {"id": "route:backend/routes/events.py:POST:/api/events/register", "type": "API_ROUTE", "label": "POST /api/events/register", "file_path": "backend/routes/events.py", "language": "Python", "start_line": 24, "metadata": {"method": "POST", "path": "/api/events/register", "handler": "register_event", "framework": "FastAPI"}},
+        {"id": "route:backend/routes/events.py:GET:/api/events", "type": "API_ROUTE", "label": "GET /api/events", "file_path": "backend/routes/events.py", "language": "Python", "start_line": 12, "metadata": {"method": "GET", "path": "/api/events", "handler": "list_events", "framework": "FastAPI"}},
+        {"id": "model:backend/models/event.py:EventRecord", "type": "DATABASE_MODEL", "label": "EventRecord", "file_path": "backend/models/event.py", "language": "Python", "start_line": 8, "metadata": {"fields": ["id", "title", "capacity", "event_date"], "bases": ["Base"]}},
+        {"id": "class:backend/services/ticketing.py:TicketService", "type": "CLASS", "label": "TicketService", "file_path": "backend/services/ticketing.py", "language": "Python", "start_line": 10, "metadata": {"methods": ["issue_qr", "verify_nonce", "refund"], "bases": []}},
+        {"id": "file:frontend/src/App.tsx", "type": "FILE", "label": "App.tsx", "file_path": "frontend/src/App.tsx", "language": "TypeScript", "metadata": {"parser_mode": "DEMO_ILLUSTRATIVE"}},
+        {"id": "ext:fastapi", "type": "EXTERNAL_PACKAGE", "label": "fastapi", "file_path": None, "language": None, "metadata": {"external": True}},
+        {"id": "ext:sqlalchemy", "type": "EXTERNAL_PACKAGE", "label": "sqlalchemy", "file_path": None, "language": None, "metadata": {"external": True}},
+    ]
+    edges = [
+        {"id": "e1", "source": f"project:{repo_name}", "target": "dir:backend", "type": "CONTAINS", "confidence": "HIGH", "relationship_origin": "TREE_STRUCTURE", "metadata": {}},
+        {"id": "e2", "source": f"project:{repo_name}", "target": "dir:frontend", "type": "CONTAINS", "confidence": "HIGH", "relationship_origin": "TREE_STRUCTURE", "metadata": {}},
+        {"id": "e3", "source": "dir:backend", "target": "file:backend/main.py", "type": "CONTAINS", "confidence": "HIGH", "relationship_origin": "TREE_STRUCTURE", "metadata": {}},
+        {"id": "e4", "source": "dir:backend", "target": "file:backend/routes/events.py", "type": "CONTAINS", "confidence": "HIGH", "relationship_origin": "TREE_STRUCTURE", "metadata": {}},
+        {"id": "e5", "source": "dir:backend", "target": "file:backend/services/ticketing.py", "type": "CONTAINS", "confidence": "HIGH", "relationship_origin": "TREE_STRUCTURE", "metadata": {}},
+        {"id": "e6", "source": "dir:backend", "target": "file:backend/models/event.py", "type": "CONTAINS", "confidence": "HIGH", "relationship_origin": "TREE_STRUCTURE", "metadata": {}},
+        {"id": "e7", "source": "dir:frontend", "target": "file:frontend/src/App.tsx", "type": "CONTAINS", "confidence": "HIGH", "relationship_origin": "TREE_STRUCTURE", "metadata": {}},
+        {"id": "e8", "source": "file:backend/main.py", "target": "file:backend/routes/events.py", "type": "IMPORTS", "confidence": "HIGH", "relationship_origin": "STATIC_IMPORT", "metadata": {"internal": True}},
+        {"id": "e9", "source": "file:backend/routes/events.py", "target": "file:backend/services/ticketing.py", "type": "IMPORTS", "confidence": "HIGH", "relationship_origin": "STATIC_IMPORT", "metadata": {"internal": True}},
+        {"id": "e10", "source": "file:backend/services/ticketing.py", "target": "file:backend/models/event.py", "type": "IMPORTS", "confidence": "HIGH", "relationship_origin": "STATIC_IMPORT", "metadata": {"internal": True}},
+        {"id": "e11", "source": "file:backend/routes/events.py", "target": "route:backend/routes/events.py:POST:/api/events/register", "type": "EXPOSES_ROUTE", "confidence": "HIGH", "relationship_origin": "FRAMEWORK_PATTERN", "metadata": {}},
+        {"id": "e12", "source": "file:backend/routes/events.py", "target": "route:backend/routes/events.py:GET:/api/events", "type": "EXPOSES_ROUTE", "confidence": "HIGH", "relationship_origin": "FRAMEWORK_PATTERN", "metadata": {}},
+        {"id": "e13", "source": "route:backend/routes/events.py:POST:/api/events/register", "target": "model:backend/models/event.py:EventRecord", "type": "MAPS_TO_MODEL", "confidence": "LOW", "relationship_origin": "INFERRED", "metadata": {}},
+        {"id": "e14", "source": "file:backend/models/event.py", "target": "model:backend/models/event.py:EventRecord", "type": "DEFINES", "confidence": "HIGH", "relationship_origin": "STATIC_AST", "metadata": {}},
+        {"id": "e15", "source": "file:backend/services/ticketing.py", "target": "class:backend/services/ticketing.py:TicketService", "type": "DEFINES", "confidence": "HIGH", "relationship_origin": "STATIC_AST", "metadata": {}},
+        {"id": "e16", "source": "file:backend/main.py", "target": "ext:fastapi", "type": "USES", "confidence": "MEDIUM", "relationship_origin": "STATIC_IMPORT", "metadata": {"internal": False}},
+        {"id": "e17", "source": "file:backend/models/event.py", "target": "ext:sqlalchemy", "type": "USES", "confidence": "MEDIUM", "relationship_origin": "STATIC_IMPORT", "metadata": {"internal": False}},
+    ]
+    return {
+        "nodes": nodes,
+        "edges": edges,
+        "stats": {
+            "total_nodes": len(nodes),
+            "total_edges": len(edges),
+            "raw_nodes": len(nodes),
+            "raw_edges": len(edges),
+            "truncated": False,
+            "node_counts": {"PROJECT": 1, "DIRECTORY": 2, "FILE": 5, "API_ROUTE": 2, "DATABASE_MODEL": 1, "CLASS": 1, "EXTERNAL_PACKAGE": 2},
+            "edge_counts": {"CONTAINS": 7, "IMPORTS": 3, "EXPOSES_ROUTE": 2, "MAPS_TO_MODEL": 1, "DEFINES": 2, "USES": 2},
+            "available_layers": ["full", "structure", "dependencies", "api_flow", "symbols"],
+            "languages_parsed": ["Python", "TypeScript"],
+            "is_demo_illustrative": True,
+        },
+    }
+
+
+def _build_demo_findings(repo_name: str) -> List[Dict[str, Any]]:
+    """Clearly labeled illustrative findings for Demo Mode."""
+    raw = [
+        {
+            "rule_id": "MAINT-001",
+            "title": "Long Function 'process_bulk_rsvp' (74 lines) [DEMO]",
+            "description": "Illustrative demo finding: function exceeds the 60-line maintainability threshold.",
+            "category": "maintainability",
+            "pillar": "code-quality",
+            "severity": "MEDIUM",
+            "confidence": "HIGH",
+            "file_path": "backend/services/ticketing.py",
+            "start_line": 42,
+            "end_line": 115,
+            "symbol_name": "process_bulk_rsvp",
+            "evidence_summary": "DEMO DATA: Sample AST measurement spanning lines 42–115.",
+            "redacted_excerpt": "  42 | async def process_bulk_rsvp(event_id: str, attendees: list):\n  43 |     # illustrative demo excerpt\n  44 |     results = []",
+            "recommendation": "Extract QR generation and email enqueueing into helper functions.",
+            "remediation_guidance": "Split into validate_capacity(), issue_tickets(), and enqueue_notifications().",
+        },
+        {
+            "rule_id": "SEC-004",
+            "title": "Potential Unencrypted HTTP Endpoint Usage [DEMO]",
+            "description": "Illustrative demo finding: an external http:// URL was noted in sample configuration.",
+            "category": "security",
+            "pillar": "security",
+            "severity": "LOW",
+            "confidence": "LOW",
+            "file_path": "backend/services/notifications.py",
+            "start_line": 18,
+            "end_line": 18,
+            "symbol_name": "smtp_webhook",
+            "evidence_summary": "DEMO DATA: Sample non-localhost http:// reference; verify TLS requirement.",
+            "redacted_excerpt": "  18 | WEBHOOK_URL = 'http://notify.example.internal/hook'",
+            "recommendation": "Use HTTPS or load endpoint URLs from environment variables.",
+            "remediation_guidance": "Switch to https:// and store the endpoint in runtime environment config.",
+        },
+        {
+            "rule_id": "REL-001",
+            "title": "Broad Exception Silently Ignored [DEMO]",
+            "description": "Illustrative demo finding: catching generic Exception with pass can mask SMTP failures.",
+            "category": "reliability",
+            "pillar": "testing",
+            "severity": "MEDIUM",
+            "confidence": "HIGH",
+            "file_path": "backend/services/notifications.py",
+            "start_line": 63,
+            "end_line": 65,
+            "symbol_name": "except_handler",
+            "evidence_summary": "DEMO DATA: Sample except Exception: pass block.",
+            "redacted_excerpt": "  63 | try:\n  64 |     await send_reminder(email)\n  65 | except Exception: pass",
+            "recommendation": "Catch specific exceptions and log contextual retry metadata.",
+            "remediation_guidance": "Replace pass with structured warning logs and bounded exponential backoff.",
+        },
+    ]
+    for item in raw:
+        item["repository_name"] = repo_name
+        item["status"] = "OPEN"
+        item["fingerprint"] = compute_finding_fingerprint(
+            item["rule_id"], repo_name, item["file_path"], item["symbol_name"], item["rule_id"]
+        )
+        item["metadata"] = {"demo": True}
+    return raw
 
 
 def get_demo_projects() -> List[DetailedProjectAnalysis]:
@@ -527,6 +650,12 @@ def build_demo_response(target_type: AnalysisType, target_identifier: str) -> An
         selected_projects = projects
         total_repos = 14
 
+    # Attach clearly labeled illustrative demo architecture & findings to the lead demo project
+    lead = selected_projects[0]
+    lead.commit_sha = "demo000000000000000000000000000000000001"
+    lead.structured_findings = _build_demo_findings(lead.name)
+    lead.architecture_graph = _build_demo_architecture_graph(lead.name)
+
     return AnalysisResponse(
         is_demo=True,
         target_type=target_type,
@@ -534,9 +663,21 @@ def build_demo_response(target_type: AnalysisType, target_identifier: str) -> An
         total_repositories_found=total_repos,
         analyzed_projects=selected_projects,
         evaluation_date=datetime.now(timezone.utc).isoformat(),
+        analysis_id=str(uuid.uuid4()),
+        branch="main",
+        commit_sha=lead.commit_sha,
+        analyzer_version=settings.ANALYZER_VERSION,
+        rubric_version=settings.RUBRIC_VERSION,
+        ruleset_version=settings.RULESET_VERSION,
+        findings_summary={
+            "total": len(lead.structured_findings),
+            "by_severity": {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 2, "LOW": 1, "INFO": 0},
+            "by_pillar": {"code-quality": 1, "security": 1, "testing": 1},
+        },
+        architecture_summary=lead.architecture_graph.get("stats"),
         disclaimer=(
             "DEMO DATA: Phase 1 provides structured demonstration data to validate frontend/backend "
-            "integration and UI layout. Real repository analysis will be activated in Phase 2."
+            "integration and UI layout. Real repository analysis is active when Demo Mode is turned off."
         )
     )
 

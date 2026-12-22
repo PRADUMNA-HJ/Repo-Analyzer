@@ -81,6 +81,8 @@ class EvaluationCriterion(BaseModel):
     description: str = Field(..., description="Short explanation of evaluated dimension")
     findings: List[str] = Field(default_factory=list, description="Specific evidence-based observations")
     confidence: Optional[str] = Field(default="High", description="Confidence tier: High, Moderate, Limited")
+    deduction_applied: float = Field(default=0.0, description="Bounded finding penalty applied to this pillar")
+    deduction_details: List[Dict[str, Any]] = Field(default_factory=list, description="Rule-level explanation of score deductions")
 
 
 class SecurityFinding(BaseModel):
@@ -155,6 +157,9 @@ class DetailedProjectAnalysis(BaseModel):
     is_fork: bool = Field(default=False, description="Whether the repository is a fork")
     default_branch: str = Field(default="main", description="Default Git branch analyzed")
     ranking_rationale: Optional[str] = Field(None, description="Why this project was selected and ranked")
+    commit_sha: Optional[str] = Field(None, description="Commit SHA inspected for this repository")
+    structured_findings: List[Dict[str, Any]] = Field(default_factory=list, description="Structured evidence-backed findings emitted by rule engine")
+    architecture_graph: Optional[Dict[str, Any]] = Field(None, description="Extracted architecture graph snapshot (nodes, edges, stats)")
 
 
 class AnalysisJobStatus(BaseModel):
@@ -185,6 +190,15 @@ class AnalysisResponse(BaseModel):
     user_profile: Optional[UserProfileInfo] = Field(None, description="GitHub user profile metadata if profile target")
     excluded_repositories: List[ExcludedRepositoryInfo] = Field(default_factory=list, description="Repositories excluded and reasons")
     comparison_summary: Optional[str] = Field(None, description="Synthesis comparing the top projects")
+
+    # Part 1 Intelligence Engine Versioning & Snapshot Metadata
+    branch: Optional[str] = Field(None, description="Primary branch analyzed")
+    commit_sha: Optional[str] = Field(None, description="Primary commit SHA analyzed")
+    analyzer_version: str = Field(default="3.1.0", description="RepoScope analyzer engine version")
+    rubric_version: str = Field(default="2.1.0", description="8-pillar rubric version")
+    ruleset_version: str = Field(default="1.0.0", description="Finding ruleset version")
+    findings_summary: Optional[Dict[str, Any]] = Field(None, description="Aggregated finding severity and pillar counts")
+    architecture_summary: Optional[Dict[str, Any]] = Field(None, description="Lightweight architecture graph stats")
 
 
 class AnalysisError(BaseModel):

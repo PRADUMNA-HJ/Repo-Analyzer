@@ -112,11 +112,12 @@ async def analyze_repository(
     if service._determine_demo_mode(request):
         demo_resp = await service.analyze_github_target(request)
         try:
-            await EvaluationPersistenceService.persist_evaluation(
+            persisted = await EvaluationPersistenceService.persist_evaluation(
                 db=db,
                 response=demo_resp,
                 user_id=current_user.id if current_user else None
             )
+            demo_resp.analysis_id = persisted.id
         except Exception as e:
             logger.warning(f"Could not persist demo evaluation: {e}")
         return demo_resp

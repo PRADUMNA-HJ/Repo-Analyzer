@@ -117,7 +117,7 @@ const criteria: CriterionItem[] = [
 
 export const EvaluationCriteriaSection: React.FC = () => {
   return (
-    <section id="evaluation-criteria" className="py-24 relative overflow-hidden bg-[#080B16]">
+    <section id="evaluation-criteria" className="py-24 relative overflow-hidden bg-transparent">
       {/* Background radial glow */}
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-purple-600/10 via-blue-600/10 to-pink-600/10 blur-[140px] pointer-events-none -z-10" />
 

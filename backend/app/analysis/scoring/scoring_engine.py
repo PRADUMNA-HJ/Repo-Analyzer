@@ -1,5 +1,7 @@
 import datetime
 from typing import Any, Dict, List, Optional, Tuple
+from app.analysis.findings.finding_models import FindingCandidate
+from app.analysis.findings.scoring_integration import compute_pillar_deductions
 from app.schemas.analysis import (
     CodeComplexityMetrics,
     EvaluationCriterion,
@@ -12,6 +14,7 @@ class ScoringEngine:
     """
     Deterministic 8-pillar engineering scoring engine.
     Calculates category-wise scores out of 10 with weighted aggregation to 100 points.
+    Connects bounded, deduplicated finding penalties to each criterion for full explainability.
     Treats small, clean codebases fairly and never relies on star counts.
     """
 
@@ -25,7 +28,8 @@ class ScoringEngine:
         doc_findings: List[str],
         security_findings: List[SecurityFinding],
         commits_data: List[Dict[str, Any]],
-        tree_paths: List[str]
+        tree_paths: List[str],
+        structured_findings: Optional[List[FindingCandidate]] = None,
     ) -> Tuple[float, List[EvaluationCriterion], List[str], List[str], List[str], CodeComplexityMetrics, float]:
         
         # Aggregate static code metrics
@@ -275,6 +279,33 @@ class ScoringEngine:
         ]
 
         # Calculate weighted sum out of 100, then divide by 10 for score out of 10
+        # Apply bounded, deduplicated evidence-backed finding deductions when provided
+        if structured_findings:
+            deductions_by_pillar, explanations_by_pillar = compute_pillar_deductions(structured_findings)
+            for c in criteria:
+                ded = deductions_by_pillar.get(c.id, 0.0)
+                details = explanations_by_pillar.get(c.id, [])
+                if ded > 0:
+                    # Avoid double-counting critical/high security penalties already applied above
+                    if c.id == "security" and (critical_sec > 0 or high_sec > 0):
+                        c.deduction_applied = round(min(ded, 10.0 - max(2.0, c.score)), 2)
+                        c.deduction_details = details
+                    else:
+                        # Only apply incremental penalty on pillars not already reduced by the same signal
+                        if c.id == "testing" and not has_tests_dir:
+                            applied = round(min(ded, 1.5), 2)
+                        elif c.id == "documentation" and not doc_data.get("has_readme", False):
+                            applied = round(min(ded, 1.0), 2)
+                        else:
+                            applied = ded
+                        c.score = round(max(1.0, min(10.0, c.score - applied)), 1)
+                        c.rating_label = get_label(c.score)
+                        c.deduction_applied = applied
+                        c.deduction_details = details
+                        c.findings.append(
+                            f"Evidence-backed finding deductions: -{applied} pts across {len(details)} rule(s)."
+                        )
+
         total_points = sum(c.score * (c.weight / 100.0) for c in criteria)
         overall_score = round(total_points, 1)
 
