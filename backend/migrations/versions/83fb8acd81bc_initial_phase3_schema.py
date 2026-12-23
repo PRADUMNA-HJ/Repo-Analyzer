@@ -33,7 +33,7 @@ def upgrade() -> None:
             sa.Column("full_name", sa.String(length=255), nullable=False),
             sa.Column("department", sa.String(length=255), server_default="Department of Computer Science & Engineering", nullable=False),
             sa.Column("role", sa.String(length=50), server_default="FACULTY", nullable=False),
-            sa.Column("is_active", sa.Boolean(), server_default=sa.text("1"), nullable=False),
+            sa.Column("is_active", sa.Boolean(), server_default=sa.true(), nullable=False),
             sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
             sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
         )
@@ -47,7 +47,7 @@ def upgrade() -> None:
             sa.Column("id", sa.String(length=36), primary_key=True, nullable=False),
             sa.Column("target_type", sa.String(length=50), nullable=False),
             sa.Column("target_identifier", sa.String(length=255), nullable=False),
-            sa.Column("is_demo", sa.Boolean(), server_default=sa.text("0"), nullable=False),
+            sa.Column("is_demo", sa.Boolean(), server_default=sa.false(), nullable=False),
             sa.Column("methodology_version", sa.String(length=50), server_default="2.1.0", nullable=False),
             sa.Column("total_repositories_found", sa.Integer(), server_default="0", nullable=False),
             sa.Column("overall_score", sa.Float(), server_default="0.0", nullable=False),
