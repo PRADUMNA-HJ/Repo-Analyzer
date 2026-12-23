@@ -220,19 +220,21 @@ export const HeroSection: React.FC = () => {
             >
               <div className="bg-[#101629] rounded-[22px] overflow-hidden">
                 {/* Terminal Window Header */}
-                <div className="flex items-center justify-between px-4 py-3 bg-[#080B16] border-b border-white/10">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-3 h-3 rounded-full bg-[#EF4444]" />
-                    <div className="w-3 h-3 rounded-full bg-[#F59E0B]" />
-                    <div className="w-3 h-3 rounded-full bg-[#10B981]" />
-                    <span className="ml-2 text-xs font-mono text-slate-400 flex items-center gap-1.5 truncate">
-                      <Terminal className="w-3.5 h-3.5 text-purple-400" />
-                      reposcope-engine ~ octocat/campus-event-mgmt
+                <div className="flex items-center justify-between gap-2 px-4 py-3 bg-[#080B16] border-b border-white/10">
+                  <div className="flex items-center space-x-2 min-w-0 flex-1">
+                    <div className="w-3 h-3 rounded-full bg-[#EF4444] shrink-0" />
+                    <div className="w-3 h-3 rounded-full bg-[#F59E0B] shrink-0" />
+                    <div className="w-3 h-3 rounded-full bg-[#10B981] shrink-0" />
+                    <span className="ml-2 text-xs font-mono text-slate-400 flex items-center gap-1.5 min-w-0 truncate">
+                      <Terminal className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                      <span className="truncate">reposcope ~ octocat/campus-event-mgmt</span>
                     </span>
                   </div>
-                  <Badge variant="demo" size="sm">
-                    Interactive Preview
-                  </Badge>
+                  <div className="shrink-0 whitespace-nowrap">
+                    <Badge variant="demo" size="sm">
+                      Interactive Preview
+                    </Badge>
+                  </div>
                 </div>
 
                 {/* Dashboard Body Content */}
